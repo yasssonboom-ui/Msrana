@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>لوحة مس رنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-page">
+  <aside class="dashboard-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">
+      <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="">
+      <span>مس رنا<small>عطور تحكي عنك</small></span>
+    </a>
+    <nav class="dashboard-nav" aria-label="قائمة لوحة التحكم">
+      <a class="dashboard-nav-link active" href="#overview"><span>◫</span> نظرة عامة</a>
+      <a class="dashboard-nav-link" href="#orders"><span>↗</span> الطلبات <b>{{ pending_count|ar_digits }}</b></a>
+      <a class="dashboard-nav-link" href="#categories"><span>◈</span> الأقسام</a>
+      <a class="dashboard-nav-link" href="#products"><span>✳</span> العطور</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="online-dot"></span><span>متجرك شغال</span>
+      <form method="post" action="{{ url_for('admin.logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="sidebar-signout" type="submit">خروج ↗</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <header class="dashboard-topbar">
+      <div><p class="eyebrow">{{ today|ar_digits }}</p><h1>لوحة <em>متجرك.</em></h1></div>
+      <div class="dashboard-topbar-actions">
+        <a class="button button-outline" href="{{ url_for('mainpage.home') }}" target="_blank" rel="noreferrer">شوفي المتجر <span>↗</span></a>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-outline topbar-signout" type="submit">خروج <span>↗</span></button>
+        </form>
+      </div>
+    </header>
+    <section class="dashboard-content" id="overview">
+      <div class="dashboard-welcome"><div><span class="welcome-flower">✳</span><div><h2>يوم حلو تفرّحي فيه حد.</h2><p>دي آخر أخبار متجرك.</p></div></div><span class="welcome-date">لمحة سريعة عن متجرك</span></div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack">{% for category, message in messages %}<p class="flash-message flash-{{ category }}">{{ message }}</p>{% endfor %}</div>
+      {% endif %}
+      {% endwith %}
+
+      <div class="metric-grid">
+        <article class="metric-card"><span>إجمالي الطلبات</span><strong>{{ order_count|ar_digits }}</strong><small>وكل طلب وراه حكاية</small><span class="metric-icon">↗</span></article>
+        <article class="metric-card metric-card-pink"><span>طلبات محتاجة متابعة</span><strong>{{ pending_count|ar_digits }}</strong><small>لسه ما اتسلمتش</small><span class="metric-icon">✳</span></article>
+        <article class="metric-card"><span>مبيعات الطلبات المكتملة</span><strong>{{ "%.0f"|format(revenue)|ar_digits }} <small>جنيه</small></strong><small>من الطلبات اللي وصلت</small><span class="metric-icon">♡</span></article>
+      </div>
+
+      <section class="dashboard-panel orders-panel" id="orders">
+        <div class="panel-heading"><div><p class="eyebrow">آخر جديد</p><h2>طلباتك</h2></div><span class="panel-count">{{ orders|length|ar_digits }} طلب</span></div>
+        {% if orders %}
+        <div class="table-scroll">
+          <table class="orders-table">
+            <thead><tr><th>الطلب</th><th>العميلة</th><th>العطر</th><th>عنوان التوصيل</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead>
+            <tbody>
+              {% for order in orders %}
+              <tr>
+                <td class="order-number">#{{ "%04d"|format(order.id)|ar_digits }}<small>{{ order.quantity|ar_digits }} قطعة</small></td>
+                <td class="customer-cell"><strong>{{ order.customer_name }}</strong><small>{{ order.customer_email }}</small><small>{{ order.customer_phone }}</small></td>
+                <td>{{ order.product.name }}<small>{{ "%.0f"|format(order.product.sale_price * order.quantity)|ar_digits }} جنيه</small>
+                  {% if order.product_options %}<small>{% for option_name, option_value in order.product_options.items() %}{{ option_name }}: {{ option_value }}{% if not loop.last %}، {% endif %}{% endfor %}</small>{% endif %}
+                </td>
+                <td class="delivery-cell">{{ order.delivery_address }}</td>
+                <td>{{ format_arabic_date(order.created_at)|ar_digits }}<small>{{ order.created_at.strftime("%H:%M")|ar_digits }}</small></td>
+                <td><span class="status-pill status-{{ order.status|lower }}">{{ order_status_labels[order.status] }}</span></td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.update_order', order_id=order.id) }}" class="status-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <label class="sr-only" for="status-{{ order.id }}">تغيير حالة الطلب</label>
+                    <select id="status-{{ order.id }}" name="status" onchange="this.form.submit()">
+                      {% for status in order_statuses %}<option value="{{ status }}" {% if status == order.status %}selected{% endif %}>{{ order_status_labels[status] }}</option>{% endfor %}
+                    </select>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="dashboard-empty"><span>✳</span><p>أول طلب ليكي على وصول.</p></div>
+        {% endif %}
+      </section>
+
+      <section class="dashboard-panel category-panel" id="categories">
+        <div class="panel-heading"><div><p class="eyebrow">نظّمي منتجاتك</p><h2>أقسام المتجر</h2></div></div>
+        <form method="post" action="{{ url_for('admin.add_category') }}" class="category-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <label for="category-name">اسم القسم الجديد</label>
+          <input id="category-name" name="name" required maxlength="80" placeholder="مثال: هدايا">
+          <button class="button button-dark" type="submit">ضيفي القسم <span>↗</span></button>
+        </form>
+        <div class="category-list" aria-label="الأقسام الحالية">
+          {% for category in categories %}
+          <div class="category-item">
+            <span>{{ category.name }}</span>
+            <form method="post" action="{{ url_for('admin.delete_category', category_id=category.id) }}" onsubmit="return confirm('متأكدة إنك عايزة تمسحي القسم ده؟')">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button class="remove-product" type="submit" aria-label="امسحي قسم {{ category.name }}"><i class="fa fa-trash" aria-hidden="true"></i></button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="dashboard-lower" id="products">
+        <div class="dashboard-panel add-product-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ريحة جديدة</p><h2>ضيفي عطر جديد</h2></div><span class="panel-flower">✳</span></div>
+          <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.add_product') }}" class="add-product-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <label>اسم العطر<input name="name" required maxlength="120" placeholder="مثال: وردة رقم ٨"></label>
+            <label>المجموعة<select name="category_id" required>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></label>
+            <label>وصف بسيط<textarea name="description" rows="3" maxlength="2000" placeholder="إيه اللي مميز في العطر ده؟"></textarea></label>
+            <fieldset class="product-options-fieldset">
+              <legend>تفاصيل واختيارات المنتج</legend>
+              <small>زي الحجم أو اللون. اكتبي الاختيارات مفصولة بفاصلة.</small>
+              <div class="option-rows" data-option-rows>
+                <div class="option-row">
+                  <input name="option_name" maxlength="40" aria-label="اسم التفصيلة" placeholder="مثال: الحجم">
+                  <input name="option_values" maxlength="500" aria-label="اختيارات التفصيلة" placeholder="٣٠ مل، ٥٠ مل">
+                </div>
+              </div>
+              <button class="add-option-row" type="button" data-add-option>+ ضيفي تفصيلة</button>
+            </fieldset>
+            <label>السعر بعد الخصم <span class="input-suffix">جنيه</span><input name="sale_price" type="number" inputmode="numeric" step="1" min="1" max="100000" required placeholder="690"></label>
+            <label>السعر قبل الخصم <span class="input-suffix">جنيه</span><input name="original_price" type="number" inputmode="numeric" step="1" min="2" max="100000" required placeholder="890"></label>
+            <label class="photo-upload-label">صور العطر
+              <input name="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+              <small>لحد ٨ صور، كل صورة بحد أقصى ٥ ميجابايت. الصور بتتبدّل لوحدها على كارت العطر.</small>
+            </label>
+            <button class="button button-dark" type="submit">ضيفي العطر <span>↗</span></button>
+          </form>
+        </div>
+        <div class="dashboard-panel product-list-panel">
+          <div class="panel-heading"><div><p class="eyebrow">كل تفصيلة بحساب</p><h2>عطورك <span class="panel-count">{{ products|length|ar_digits }}</span></h2></div></div>
+          {% if products %}
+          <ul class="dashboard-product-list">
+            {% for product in products %}
+            <li>
+              {% if product.photos %}
+              <img class="list-product-photo" src="{{ url_for('static', filename='uploads/products/' ~ product.photos[0].filename) }}" alt="">
+              {% else %}
+              <span class="list-product-mark">✳</span>
+              {% endif %}
+              <span class="list-product-copy"><strong>{{ product.name }}</strong><small>{{ product.category.name }}</small></span>
+              <span class="list-product-prices">
+                <strong class="list-product-price">{{ "%.0f"|format(product.sale_price)|ar_digits }} <small>جنيه</small></strong>
+                {% if product.original_price %}<del>{{ "%.0f"|format(product.original_price)|ar_digits }} جنيه</del>{% endif %}
+              </span>
+              <form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}" onsubmit="return confirm('متأكدة إنك عايزة تمسحي العطر ده؟')">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="remove-product" type="submit" aria-label="امسحي {{ product.name }}">×</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="dashboard-empty"><p>مجموعتك مستنية أول عطر.</p></div>
+          {% endif %}
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/store.js') }}" defer></script>
+</body>
+</html>

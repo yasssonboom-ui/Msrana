@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#AA5E7A">
+  <title>مس رنا — عطر على مزاجك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('mainpage.home') }}" aria-label="الصفحة الرئيسية لمس رنا">
+      <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="شعار مس رنا">
+      <span>MSRana<small>عطور تحكي عنك</small></span>
+    </a>
+    <nav class="main-nav" aria-label="القائمة الرئيسية">
+      <a href="#collection">العطور</a>
+      <a href="#story">حكايتنا</a>
+    </nav>
+    <div class="header-actions">
+      <a class="signin-link" href="{{ url_for('admin.login') }}">دخول</a>
+      <button class="bag-button" type="button" data-open-cart aria-label="افتحي الشنطة">
+        <i class="fa fa-shopping-bag" aria-hidden="true"></i> <span class="bag-count" data-cart-count>٠</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="story">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> عطور معمولة بحب</p>
+        <h1>سيبي وراكي<br><em>أحلى</em> حكاية.</h1>
+        <p class="hero-description">ريحة شبهك، بتفاصيل متظبطة على مزاجك... وتفضل فاكرة معاكي كل لحظة حلوة.</p>
+        <a class="button button-dark" href="#collection">اختاري عطرك <span aria-hidden="true">↗</span></a>
+        <div class="hero-note"><span class="note-stars">✳</span> ريحة تفضل في الذاكرة <span class="note-divider"></span> لكل يوم حكاية</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <span class="art-sparkle sparkle-one">✳</span>
+        <span class="art-sparkle sparkle-two">✦</span>
+        <span class="art-sparkle sparkle-three">✧</span>
+        <div class="perfume">
+          <div class="perfume-cap"></div>
+          <div class="perfume-neck"></div>
+          <div class="perfume-shoulders"></div>
+          <div class="perfume-body">
+            <div class="perfume-label">
+              <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="">
+              <span>مس رنا<small>عطر مركز</small></span>
+            </div>
+          </div>
+          <div class="perfume-base"></div>
+        </div>
+        <div class="art-caption"><span>٠١</span> عطر رنا المميز</div>
+      </div>
+      <div class="hero-bottom">
+        <span>العطر حكاية بتفكّرك بأحلى اللحظات</span>
+        <a href="#collection" aria-label="انزلي للعطور">↓</a>
+        <span>انزلي واكتشفي</span>
+      </div>
+    </section>
+
+    <section class="collection section-wrap" id="collection">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">اختاري إحساسك</p>
+          <h2>حكاية <em>عطرك</em></h2>
+        </div>
+        <p class="section-aside">عطور اصليه مستورده من جميع انحاء العالم</p>
+      </div>
+      <div class="collection-toolbar">
+        <div class="filter-list" role="group" aria-label="اختاري نوع العطر">
+          <button class="filter-chip is-active" type="button" data-filter="all">كل العطور</button>
+          {% for category in categories %}
+          <button class="filter-chip" type="button" data-filter="{{ category.name|lower }}">{{ category.name }}</button>
+          {% endfor %}
+        </div>
+        <span class="product-total">{{ products|length|ar_digits }} عطور معمولة بعناية</span>
+      </div>
+      {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+        <article class="product-card" data-category="{{ product.category.name|lower }}" data-product-id="{{ product.id }}">
+          <div class="product-art product-art-{{ loop.index0 % 4 }}{% if product.photos %} has-photos{% endif %}">
+            <span class="product-edition">مس رنا — ٠{{ loop.index|ar_digits }}</span>
+            {% if product.photos %}
+            <div class="product-gallery" data-product-gallery aria-label="صور {{ product.name }}">
+              {% for photo in product.photos %}
+              <img
+                class="product-photo{% if loop.first %} is-active{% endif %}"
+                src="{{ url_for('static', filename='uploads/products/' ~ photo.filename) }}"
+                alt="{{ product.name }} — صورة {{ loop.index|ar_digits }}"
+                loading="lazy"
+              >
+              {% endfor %}
+            </div>
+            {% endif %}
+            <div class="mini-bottle" aria-hidden="true">
+              <span class="mini-cap"></span><span class="mini-neck"></span>
+              <span class="mini-glass"><span>رنا</span></span>
+            </div>
+            <span class="product-category">{{ product.category.name }}</span>
+            {% if product.original_price and product.original_price > product.sale_price %}
+            <span class="sale-badge">خصم {{ (((product.original_price - product.sale_price) * 100 / product.original_price)|round|int)|ar_digits }}٪</span>
+            {% endif %}
+          </div>
+          <div class="product-info">
+            <div class="product-copy">
+              <h3>{{ product.name }}</h3>
+              <p class="product-description">{{ product.description }}</p>
+              {% if product.description|length > 150 %}<button class="description-toggle" type="button" data-description-toggle aria-expanded="false">اقري أكتر</button>{% endif %}
+            </div>
+            <div class="product-prices">
+              <strong data-price="{{ product.sale_price }}">{{ "%.0f"|format(product.sale_price)|ar_digits }} <small>جنيه</small></strong>
+              {% if product.original_price and product.original_price > product.sale_price %}
+              <del>{{ "%.0f"|format(product.original_price)|ar_digits }} جنيه</del>
+              {% endif %}
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="button button-dark" type="button" data-add-product="{{ product.id }}">ضيفي للشنطة</button>
+            <a class="button button-outline" href="{{ url_for('mainpage.product_detail', product_id=product.id) }}">اطلبي دلوقتي</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-collection"><span>✳</span><p>مجموعتنا الجديدة جاية قريب.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="quote-band">
+      <span class="quote-mark">«</span>
+      <p>في حاجات بنلبسها،<br><em>وفي ريحة بتبقى مننا.</em></p>
+      <span class="quote-credit">حكاية مس رنا</span>
+    </section>
+
+    <section class="promise section-wrap">
+      <div class="promise-item"><span>٠١</span><h3>كل تفصيلة بحساب</h3><p>تركيبات متظبطة، ونوتة ورا نوتة معمولين بحب.</p></div>
+      <div class="promise-item"><span>٠٢</span><h3>عطرك شبهك</h3><p>ريحة تسيبلك مساحة تحكي حكايتك بطريقتك.</p></div>
+      <div class="promise-item"><span>٠٣</span><h3>توصيلة تفرّحك</h3><p>متغلف بعناية وجاهز يبقى هدية حلوة.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="{{ url_for('mainpage.home') }}">
+      <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="شعار مس رنا">
+      <span>مس رنا<small>عطور تحكي عنك</small></span>
+    </a>
+    <p>معمولة على ذوقك.</p>
+    <a href="{{ url_for('admin.login') }}">دخول</a>
+    <span class="copyright">© مس رنا ٢٠٢٦</span>
+  </footer>
+
+  {% include "mainpage/_whatsapp_widget.html" %}
+  {% include "mainpage/_cart_drawer.html" %}
+
+  <script>
+    window.MsRanaProducts = {{ product_data|tojson }};
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/store.js') }}" defer></script>
+</body>
+</html>

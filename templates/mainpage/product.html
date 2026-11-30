@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#AA5E7A">
+  <title>{{ product.name }} — مس رنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="product-page">
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('mainpage.home') }}" aria-label="الصفحة الرئيسية لمس رنا">
+      <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="شعار مس رنا">
+      <span>مس رنا<small>عطور تحكي عنك</small></span>
+    </a>
+    <nav class="main-nav" aria-label="القائمة الرئيسية"><a href="{{ url_for('mainpage.home') }}#collection">العطور</a></nav>
+    <div class="header-actions">
+      <a class="signin-link" href="{{ url_for('admin.login') }}">دخول</a>
+      <button class="bag-button" type="button" data-open-cart aria-label="افتحي الشنطة"><i class="fa fa-shopping-bag" aria-hidden="true"></i> <span class="bag-count" data-cart-count>٠</span></button>
+    </div>
+  </header>
+
+  <main class="product-detail section-wrap">
+    <a class="back-to-collection" href="{{ url_for('mainpage.home') }}#collection">← رجوع للعطور</a>
+    <div class="product-detail-grid">
+      <div class="product-detail-art product-art-0{% if product.photos %} has-photos{% endif %}">
+        {% if product.photos %}
+        <div class="product-gallery" data-product-gallery aria-label="صور {{ product.name }}">
+          {% for photo in product.photos %}
+          <img class="product-photo{% if loop.first %} is-active{% endif %}" src="{{ url_for('static', filename='uploads/products/' ~ photo.filename) }}" alt="{{ product.name }} — صورة {{ loop.index|ar_digits }}">
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="mini-bottle" aria-hidden="true"><span class="mini-cap"></span><span class="mini-neck"></span><span class="mini-glass"><span>رنا</span></span></div>
+        {% endif %}
+      </div>
+      <section class="product-detail-copy">
+        <p class="eyebrow">{{ product.category.name }}</p>
+        <h1>{{ product.name }}</h1>
+        <div class="detail-prices">
+          <strong>{{ "%.0f"|format(product.sale_price)|ar_digits }} جنيه</strong>
+          {% if product.original_price and product.original_price > product.sale_price %}<del>{{ "%.0f"|format(product.original_price)|ar_digits }} جنيه</del>{% endif %}
+        </div>
+        <p class="product-detail-description">{{ product.description }}</p>
+        <form class="product-variation-form" data-variation-form>
+          {% for option_name, option_values in (product.options or {}).items() %}
+          <label>{{ option_name }}
+            <select name="option_{{ loop.index0 }}" data-option-name="{{ option_name }}" required>
+              <option value="">اختاري {{ option_name }}</option>
+              {% for option_value in option_values %}<option value="{{ option_value }}">{{ option_value }}</option>{% endfor %}
+            </select>
+          </label>
+          {% endfor %}
+          <label>الكمية
+            <input name="quantity" type="number" min="1" max="50" value="1" inputmode="numeric" required>
+          </label>
+          <button class="button button-dark" type="submit" data-add-product="{{ product.id }}">ضيفي للشنطة وكمّلي الطلب <span>↗</span></button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  {% include "mainpage/_whatsapp_widget.html" %}
+  {% include "mainpage/_cart_drawer.html" %}
+  <script>window.MsRanaProducts = {{ product_data|tojson }};</script>
+  <script src="{{ url_for('static', filename='js/store.js') }}" defer></script>
+</body>
+</html>

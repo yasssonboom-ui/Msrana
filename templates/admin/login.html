@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>أهلاً بيكي — مس رنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+  <a class="brand login-brand" href="{{ url_for('mainpage.home') }}">
+    <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="شعار مس رنا">
+    <span>مس رنا<small>عطور تحكي عنك</small></span>
+  </a>
+  <main class="login-card">
+    <p class="eyebrow"><span></span> مكانك مستنيكي</p>
+    <h1>نورتي <em>من تاني.</em></h1>
+    <p class="login-intro">دخلي بياناتك وكمّلي من آخر مرة.</p>
+    <form method="post" class="login-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label>الإيميل<input name="email" type="email" dir="ltr" autocomplete="username" required autofocus placeholder="you@example.com"></label>
+      <label>كلمة السر<input name="password" type="password" dir="ltr" autocomplete="current-password" required placeholder="اكتبي كلمة السر"></label>
+      <button class="button button-dark" type="submit">دخول <span>↗</span></button>
+    </form>
+    <a class="back-link" href="{{ url_for('mainpage.home') }}">← ارجعي للعطور</a>
+  </main>
+  <span class="login-decoration decoration-left">✳</span><span class="login-decoration decoration-right">✦</span>
+</body>
+</html>

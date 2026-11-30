@@ -1,0 +1,17 @@
+<div class="cart-scrim" data-close-cart></div>
+<aside class="cart-drawer" aria-label="شنطتك" aria-hidden="true">
+  <div class="drawer-header"><div><p class="eyebrow">اختيار حلو</p><h2>شنطتك <span data-cart-count>٠</span></h2></div><button class="icon-button" type="button" data-close-cart aria-label="اقفلي الشنطة">×</button></div>
+  <div class="cart-lines" data-cart-lines><div class="cart-empty">شنطتك مستنية حاجة حلوة.</div></div>
+  <div class="cart-checkout">
+    <div class="cart-total"><span>الإجمالي</span><strong data-cart-total>٠ جنيه</strong></div>
+    <p class="checkout-note">هنأكد معاكي تفاصيل التوصيل مع الطلب.</p>
+    <form class="checkout-form" data-checkout-form>
+      <label>اسمك<input name="name" autocomplete="name" required maxlength="120" placeholder="اسمك بالكامل"></label>
+      <label>إيميلك<input name="email" type="email" autocomplete="email" dir="ltr" required maxlength="254" placeholder="you@example.com"></label>
+      <label>رقم موبايلك<input name="phone" type="tel" autocomplete="tel" dir="ltr" required maxlength="40" placeholder="01xxxxxxxxx"></label>
+      <label>عنوان التوصيل<textarea name="address" autocomplete="street-address" required maxlength="1000" rows="2" placeholder="اكتبي عنوانك بالتفصيل"></textarea></label>
+      <p class="form-message" data-checkout-message role="status"></p>
+      <button class="button button-dark checkout-button" type="submit">تأكيد الطلب <span>↗</span></button>
+    </form>
+  </div>
+</aside>
